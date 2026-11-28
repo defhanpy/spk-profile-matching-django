@@ -1,0 +1,275 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% load spk_tags %}
+
+{% block title %}Penilaian Profil{% endblock %}
+
+{% block styles %}
+    <link href="{% static 'vendor/select2/css/select2.min.css' %}" rel="stylesheet" type="text/css" />
+    <style>
+        /* Selaraskan Select2 dengan form-control (light & dark). */
+        .select2-container {
+            width: 100% !important;
+        }
+
+        .select2-container--default .select2-selection--single {
+            height: calc(1.5em + 1rem + calc(var(--bs-border-width) * 2));
+            border: var(--bs-border-width) solid var(--bs-border-color);
+            border-radius: .3rem;
+            background-color: var(--bs-secondary-bg);
+            outline: 0;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: calc(1.5em + 1rem);
+            padding-right: 2.31rem;
+            padding-left: .77rem;
+            color: var(--bs-body-color);
+            font-size: .925rem;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: var(--bs-secondary-color);
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            right: 0;
+            width: 2.31rem;
+            height: 100%;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            border-color: var(--bs-gray-500) transparent transparent transparent;
+            border-width: 5px 5px 0 5px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            border-color: transparent transparent var(--bs-gray-500) transparent;
+            border-width: 0 5px 5px 5px;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--single,
+        .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: var(--bs-border-color);
+            box-shadow: 0 0 0 0 rgba(49, 58, 70, .25);
+        }
+
+        .score-field {
+            position: relative;
+        }
+
+        .select2-container--default .select2-dropdown {
+            max-width: calc(100vw - 2rem);
+            border: var(--bs-border-width) solid var(--bs-border-color);
+            border-radius: .3rem;
+            background-color: var(--bs-secondary-bg);
+            box-shadow: var(--bs-box-shadow);
+            overflow: hidden;
+        }
+
+        .select2-container--default .select2-search--dropdown {
+            padding: .5rem;
+            background-color: var(--bs-secondary-bg);
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            padding: .35rem .6rem;
+            border: var(--bs-border-width) solid var(--bs-border-color);
+            border-radius: .3rem;
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            outline: 0;
+        }
+
+        .select2-container--default .select2-results__option {
+            padding: .45rem .77rem;
+            font-size: .925rem;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
+
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background-color: var(--bs-tertiary-bg);
+            color: var(--bs-body-color);
+        }
+
+        [data-bs-theme="dark"] .select2-container--default .select2-search--dropdown .select2-search__field {
+            background-color: var(--bs-light);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-title-head d-flex align-items-sm-center flex-sm-row flex-column gap-2">
+        <div class="flex-grow-1">
+            <h4 class="fs-18 text-uppercase fw-bold mb-0">Penilaian Profil</h4>
+        </div>
+        <div class="text-end">
+            <ol class="breadcrumb m-0 py-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">SPK Profile Matching</a></li>
+                <li class="breadcrumb-item active">Penilaian</li>
+            </ol>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show d-flex align-items-center" role="alert">
+                {% if message.tags == 'error' %}
+                    <i class="ti ti-alert-triangle fs-20 me-2"></i>
+                {% else %}
+                    <i class="ti ti-circle-check fs-20 me-2"></i>
+                {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if not candidates or not criteria %}
+        <div class="alert alert-danger mb-0" role="alert">
+            <i class="ti ti-alert-triangle me-1"></i>
+            Data kandidat atau kriteria belum tersedia.
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <h4 class="header-title mb-1">Ringkasan Kriteria Aktif</h4>
+                    <p class="text-muted fs-13 mb-0">
+                        Nilai profil standar yang menjadi acuan perhitungan gap setiap kandidat.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'calculation_index' %}" class="btn btn-sm btn-secondary">
+                        <i class="ti ti-calculator me-1"></i> Lihat Perhitungan
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+                    {% for item in criteria %}
+                        <div class="col">
+                            <div class="border rounded h-100 p-3">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                    <span class="fw-semibold">{{ item.name }}</span>
+                                    <span class="badge {% if item.is_core %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                        {% if item.is_core %}Core{% else %}Secondary{% endif %}
+                                    </span>
+                                </div>
+                                <div class="d-flex align-items-center gap-1 text-muted fs-13">
+                                    <i class="ti ti-target"></i>
+                                    <span>Target {{ item.target_value }}</span>
+                                </div>
+                                <div class="text-muted fs-13">{{ item.target_label }}</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-xl-2 g-3">
+            {% for candidate in candidates %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <div class="avatar-sm flex-shrink-0">
+                                <span class="avatar-title bg-primary-subtle text-primary rounded-circle fs-15">
+                                    {{ candidate.name|initial }}
+                                </span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h4 class="header-title mb-0">{{ candidate.name }}</h4>
+                                <span class="text-muted fs-13">{{ candidate.code }}</span>
+                            </div>
+                            {% if candidate|is_candidate_complete:criteria.count %}
+                                <span class="badge bg-success-subtle text-success">
+                                    <i class="ti ti-circle-check me-1"></i>Lengkap
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning">
+                                    <i class="ti ti-clock me-1"></i>{{ candidate|candidate_score_count }}/{{ criteria.count }} terisi
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <form action="{% url 'score_update' candidate.id %}" method="POST" class="score-form">
+                                {% csrf_token %}
+
+                                <div class="row row-cols-1 row-cols-md-2 g-3">
+                                    {% for item in criteria %}
+                                        <div class="col">
+                                            <label for="score-{{ candidate.id }}-{{ item.id }}" class="form-label d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                <span class="fw-semibold">{{ item.name }}</span>
+                                                <span class="badge {% if item.is_core %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                                    {% if item.is_core %}Core{% else %}Secondary{% endif %}
+                                                </span>
+                                            </label>
+                                            <div class="text-muted fs-13 mb-2">
+                                                Target {{ item.target_value }} · {{ item.target_label }}
+                                            </div>
+                                            <div class="score-field">
+                                                <select name="scores[{{ item.id }}]" id="score-{{ candidate.id }}-{{ item.id }}"
+                                                        class="form-select select2">
+                                                    <option value="">Pilih nilai...</option>
+                                                    {% for sub in item.sub_criteria.all %}
+                                                        <option value="{{ sub.id }}"
+                                                            {% if candidate|get_candidate_sub_id:item.id == sub.id %}selected{% endif %}>
+                                                            {{ sub.name }} ({{ sub.value }})
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top mt-3 pt-3">
+                                    <span class="text-muted fs-13">
+                                        <i class="ti ti-info-circle me-1"></i>Nilai diturunkan dari sub kriteria terpilih.
+                                    </span>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ti ti-device-floppy me-1"></i> Simpan Penilaian
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'vendor/select2/js/select2.full.min.js' %}"></script>
+    <script>
+        $(function () {
+            $('.select2').each(function () {
+                $(this).select2({
+                    width: '100%',
+                    placeholder: 'Pilih nilai...',
+                    dropdownAutoWidth: true,
+                    dropdownParent: $(this).closest('.score-field')
+                });
+            });
+
+            document.querySelectorAll('.score-form').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    var button = form.querySelector('button[type="submit"]');
+
+                    if (button) {
+                        button.disabled = true;
+                        button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...';
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

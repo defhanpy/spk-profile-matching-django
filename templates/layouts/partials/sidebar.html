@@ -1,0 +1,66 @@
+{% load static %}
+<div class="sidenav-menu">
+
+    <!-- Brand Logo -->
+    <a href="{% url 'dashboard' %}" class="logo">
+        <span class="logo-lg"><img src="{% static 'images/logo.png' %}" alt="SPK Profile Matching"></span>
+        <span class="logo-sm text-center"><img src="{% static 'images/logo-sm.png' %}" alt="SPK Profile Matching"></span>
+    </a>
+
+    <!-- Full Sidebar Menu Close Button -->
+    <button class="button-close-fullsidebar">
+        <i class="ti ti-x align-middle"></i>
+    </button>
+
+    <div data-simplebar>
+
+        <!--- Sidenav Menu -->
+        <ul class="side-nav">
+
+            <li class="side-nav-item">
+                <a href="{% url 'dashboard' %}"
+                   class="side-nav-link {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <span class="menu-icon"><i class="ti ti-dashboard"></i></span>
+                    <span class="menu-text"> Dashboard </span>
+                </a>
+            </li>
+
+            <li class="side-nav-title mt-2">SPK Profile Matching</li>
+
+            <li class="side-nav-item">
+                <a href="{% url 'criteria_index' %}"
+                   class="side-nav-link {% if 'criteria' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="menu-icon"><i class="ti ti-list-check"></i></span>
+                    <span class="menu-text">Data Kriteria</span>
+                </a>
+            </li>
+
+            <li class="side-nav-item">
+                <a href="{% url 'candidate_index' %}"
+                   class="side-nav-link {% if 'candidate' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="menu-icon"><i class="ti ti-users"></i></span>
+                    <span class="menu-text">Data Kandidat</span>
+                </a>
+            </li>
+
+            <li class="side-nav-item">
+                <a href="{% url 'score_index' %}"
+                   class="side-nav-link {% if 'score' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="menu-icon"><i class="ti ti-star"></i></span>
+                    <span class="menu-text">Penilaian Profil</span>
+                </a>
+            </li>
+
+            <li class="side-nav-item">
+                <a href="{% url 'calculation_index' %}"
+                   class="side-nav-link {% if 'calculation' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="menu-icon"><i class="ti ti-calculator"></i></span>
+                    <span class="menu-text">Hasil Perhitungan</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <div class="clearfix"></div>
+    </div>
+</div>

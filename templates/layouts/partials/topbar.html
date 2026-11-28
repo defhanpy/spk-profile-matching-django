@@ -1,0 +1,29 @@
+{% load static %}
+<div class="d-flex align-items-center gap-2">
+
+    <!-- Sidebar Menu Toggle Button -->
+    <button class="sidenav-toggle-button btn btn-secondary btn-icon" type="button" aria-label="Toggle sidebar">
+        <i class="ti ti-menu-deep fs-24"></i>
+    </button>
+
+</div>
+
+<div class="d-flex align-items-center gap-2">
+
+    <!-- Light/Dark Mode Button -->
+    <div class="topbar-item d-none d-sm-flex">
+        <button class="topbar-link btn btn-outline-primary btn-icon" id="light-dark-mode" type="button" aria-label="Ganti tema">
+            <i class="ti ti-moon fs-22"></i>
+        </button>
+    </div>
+
+    <!-- User Identity -->
+    <div class="topbar-item">
+        <div class="d-flex align-items-center gap-2 px-2">
+            <img src="{% static 'images/users/avatar-1.jpg' %}" width="24"
+                 class="rounded-circle" alt="Foto pengguna">
+            <span class="d-none d-lg-block fw-semibold">Administrator</span>
+        </div>
+    </div>
+
+</div>

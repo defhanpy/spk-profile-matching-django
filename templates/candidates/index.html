@@ -1,0 +1,100 @@
+{% extends 'layouts/app.html' %}
+{% load spk_tags %}
+
+{% block title %}Data Kandidat{% endblock %}
+
+{% block content %}
+    <div class="page-title-head d-flex align-items-sm-center flex-sm-row flex-column gap-2">
+        <div class="flex-grow-1">
+            <h4 class="fs-18 text-uppercase fw-bold mb-0">Data Kandidat</h4>
+        </div>
+        <div class="text-end">
+            <ol class="breadcrumb m-0 py-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">SPK Profile Matching</a></li>
+                <li class="breadcrumb-item active">Kandidat</li>
+            </ol>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show d-flex align-items-center" role="alert">
+                {% if message.tags == 'error' %}
+                    <i class="ti ti-alert-triangle fs-20 me-2"></i>
+                {% else %}
+                    <i class="ti ti-circle-check fs-20 me-2"></i>
+                {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <h4 class="header-title">Daftar Mahasiswa</h4>
+            <a href="{% url 'candidate_create' %}" class="btn btn-sm btn-secondary">
+                <i class="ti ti-plus me-1"></i> Tambah Kandidat
+            </a>
+        </div>
+
+        {% if not candidates %}
+            <div class="card-body">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <i class="ti ti-alert-triangle me-1"></i>
+                    Belum ada kandidat terdaftar.
+                </div>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover table-centered mb-0">
+                    <thead class="bg-light-subtle">
+                        <tr>
+                            <th class="ps-3">Kode</th>
+                            <th>Nama</th>
+                            <th>Catatan</th>
+                            <th class="text-center">Kriteria Dinilai</th>
+                            <th class="text-center pe-3" style="width: 120px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in candidates %}
+                            <tr>
+                                <td class="ps-3">
+                                    <span class="badge bg-primary-subtle text-primary">{{ candidate.code }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-primary-subtle text-primary rounded-circle fs-15">
+                                                {{ candidate.name|initial }}
+                                            </span>
+                                        </div>
+                                        <h5 class="mb-0 fw-semibold">{{ candidate.name }}</h5>
+                                    </div>
+                                </td>
+                                <td class="text-muted">{{ candidate.notes|default:'—' }}</td>
+                                <td class="text-center">{{ candidate|candidate_score_count }}</td>
+                                <td class="pe-3">
+                                    <div class="hstack gap-1 justify-content-end">
+                                        <a href="{% url 'candidate_update' candidate.id %}"
+                                           class="btn btn-soft-primary btn-icon btn-sm rounded-circle" title="Edit">
+                                            <i class="ti ti-pencil"></i>
+                                        </a>
+                                        <form action="{% url 'candidate_delete' candidate.id %}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Hapus kandidat {{ candidate.name }}?')">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-soft-danger btn-icon btn-sm rounded-circle" title="Hapus">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

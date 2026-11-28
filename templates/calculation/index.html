@@ -1,0 +1,285 @@
+{% extends 'layouts/app.html' %}
+{% load spk_tags %}
+
+{% block title %}Hasil Perhitungan{% endblock %}
+
+{% block content %}
+    <div class="page-title-head d-flex align-items-sm-center flex-sm-row flex-column gap-2">
+        <div class="flex-grow-1">
+            <h4 class="fs-18 text-uppercase fw-bold mb-0">Perhitungan &amp; Perangkingan</h4>
+        </div>
+        <div class="text-end">
+            <ol class="breadcrumb m-0 py-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">SPK Profile Matching</a></li>
+                <li class="breadcrumb-item active">Perhitungan</li>
+            </ol>
+        </div>
+    </div>
+
+    {% if missing %}
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <i class="ti ti-alert-triangle fs-20 me-2"></i>
+            <div>
+                Penilaian belum lengkap untuk: <span class="fw-semibold">{{ missing|join:', ' }}</span>.
+                Kandidat tersebut tidak diikutkan dalam ranking.
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not results %}
+        <div class="alert alert-danger mb-0" role="alert">
+            <i class="ti ti-alert-triangle me-1"></i>
+            Belum ada data lengkap untuk dihitung.
+        </div>
+    {% else %}
+        <div class="card border-warning border-2">
+            <div class="card-body">
+                <div class="d-flex flex-sm-row flex-column align-items-sm-center gap-3">
+                    <div class="avatar-lg flex-shrink-0">
+                        <span class="avatar-title bg-warning-subtle text-warning rounded-circle fs-32">
+                            <i class="ti ti-trophy"></i>
+                        </span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="badge bg-warning-subtle text-warning mb-1">Peringkat 1</span>
+                        <div class="text-muted fs-13 text-uppercase">Nilai tertinggi diperoleh oleh</div>
+                        <h3 class="mb-0 fw-bold">{{ results.0.name }}</h3>
+                    </div>
+                    <div class="text-sm-end">
+                        <div class="text-muted fs-13 text-uppercase">Nilai Total</div>
+                        <h2 class="mb-0 fw-bold">{{ results.0.total|format_decimal_2 }}</h2>
+                        <div class="text-muted fs-13">
+                            NCF {{ results.0.ncf|format_decimal_2 }} ·
+                            NSF {{ results.0.nsf|format_decimal_2 }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# 1. Nilai Profil Kandidat #}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="header-title">1. Tabel Nilai Profil Kandidat</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered mb-0">
+                        <thead class="bg-light-subtle">
+                            <tr>
+                                <th>Kandidat</th>
+                                {% for item in criteria %}
+                                    <th class="text-center">{{ item.name }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results %}
+                                <tr>
+                                    <td class="fw-semibold">{{ row.name }}</td>
+                                    {% for item in criteria %}
+                                        <td class="text-center">{{ row.values|get_item:item.code|default:'—' }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                            <tr class="table-warning">
+                                <td class="fw-semibold">Nilai Standar</td>
+                                {% for item in criteria %}
+                                    <td class="text-center fw-semibold">{{ item.target_value }}</td>
+                                {% endfor %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {# 2. Pemetaan Gap #}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="header-title">2. Tabel Pemetaan Gap (Nilai Profil − Nilai Standar)</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered mb-0">
+                        <thead class="bg-light-subtle">
+                            <tr>
+                                <th>Kandidat</th>
+                                {% for item in criteria %}
+                                    <th class="text-center">
+                                        {{ item.name }}
+                                        <div class="fw-normal text-muted">Target {{ item.target_value }}</div>
+                                    </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results %}
+                                <tr>
+                                    <td class="fw-semibold">{{ row.name }}</td>
+                                    {% for item in criteria %}
+                                        {% with gap=row.gaps|get_item:item.code %}
+                                            <td class="text-center">
+                                                {% if gap > 0 %}
+                                                    <span class="text-success fw-semibold">+{{ gap }}</span>
+                                                {% elif gap < 0 %}
+                                                    <span class="text-danger fw-semibold">{{ gap }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">0</span>
+                                                {% endif %}
+                                            </td>
+                                        {% endwith %}
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {# 3. Konversi Bobot Gap #}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="header-title">3. Tabel Konversi Bobot Gap</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-lg-5">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-centered mb-0">
+                                <thead class="bg-light-subtle">
+                                    <tr>
+                                        <th class="text-center">Gap</th>
+                                        <th class="text-center">Bobot</th>
+                                        <th>Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="text-center fw-semibold">0</td><td class="text-center">5.0</td><td class="text-muted fs-13">Tidak ada selisih</td></tr>
+                                    <tr><td class="text-center fw-semibold">+1</td><td class="text-center">4.5</td><td class="text-muted fs-13">Kelebihan 1 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">-1</td><td class="text-center">4.0</td><td class="text-muted fs-13">Kekurangan 1 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">+2</td><td class="text-center">3.5</td><td class="text-muted fs-13">Kelebihan 2 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">-2</td><td class="text-center">3.0</td><td class="text-muted fs-13">Kekurangan 2 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">+3</td><td class="text-center">2.5</td><td class="text-muted fs-13">Kelebihan 3 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">-3</td><td class="text-center">2.0</td><td class="text-muted fs-13">Kekurangan 3 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">+4</td><td class="text-center">1.5</td><td class="text-muted fs-13">Kelebihan 4 tingkat</td></tr>
+                                    <tr><td class="text-center fw-semibold">-4</td><td class="text-center">1.0</td><td class="text-muted fs-13">Kekurangan 4 tingkat</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-centered mb-0">
+                                <thead class="bg-light-subtle">
+                                    <tr>
+                                        <th>Kandidat</th>
+                                        {% for item in criteria %}
+                                            <th class="text-center">{{ item.name }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in results %}
+                                        <tr>
+                                            <td class="fw-semibold">{{ row.name }}</td>
+                                            {% for item in criteria %}
+                                                <td class="text-center">{{ row.weights|get_item:item.code|format_decimal_1 }}</td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# 4. NCF & NSF #}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="header-title">4. Tabel Rata-rata Core Factor (NCF) &amp; Secondary Factor (NSF)</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered mb-0">
+                        <thead class="bg-light-subtle">
+                            <tr>
+                                <th>Kandidat</th>
+                                <th class="text-center">NCF (Core)</th>
+                                <th class="text-center">NSF (Secondary)</th>
+                                <th class="text-center">Bobot CF</th>
+                                <th class="text-center">Bobot SF</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results %}
+                                <tr>
+                                    <td class="fw-semibold">{{ row.name }}</td>
+                                    <td class="text-center">{{ row.ncf|format_decimal_2 }}</td>
+                                    <td class="text-center">{{ row.nsf|format_decimal_2 }}</td>
+                                    <td class="text-center">{{ setting.core_weight|format_decimal_2 }}</td>
+                                    <td class="text-center">{{ setting.secondary_weight|format_decimal_2 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {# 5. Nilai Total & Ranking #}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="header-title">5. Tabel Nilai Total &amp; Hasil Perangkingan Akhir</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered mb-0">
+                        <thead class="bg-light-subtle">
+                            <tr>
+                                <th>Rank</th>
+                                <th>Kandidat</th>
+                                <th class="text-center">NCF</th>
+                                <th class="text-center">NSF</th>
+                                <th class="text-center">Nilai Total</th>
+                                <th style="min-width: 160px">Visual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results %}
+                                <tr>
+                                    <td>
+                                        {% if row.rank == 1 %}
+                                            <span class="badge bg-warning-subtle text-warning">#{{ row.rank }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary">#{{ row.rank }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-semibold">{{ row.name }}</td>
+                                    <td class="text-center">{{ row.ncf|format_decimal_2 }}</td>
+                                    <td class="text-center">{{ row.nsf|format_decimal_2 }}</td>
+                                    <td class="text-center fw-semibold">{{ row.total|format_decimal_2 }}</td>
+                                    <td>
+                                        <div class="progress progress-sm" role="progressbar"
+                                             aria-valuenow="{{ row.total|progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar {% if row.rank == 1 %}bg-warning{% else %}bg-primary{% endif %}"
+                                                 style="width: {{ row.total|progress_percent }}%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-muted mb-0 mt-3">
+                    Nilai Total = ({{ setting.core_weight|format_decimal_2 }} × NCF) +
+                    ({{ setting.secondary_weight|format_decimal_2 }} × NSF).
+                </p>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

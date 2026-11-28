@@ -1,0 +1,16 @@
+/*
+ * Koreksi kontras minimal di atas tema Boron.
+ *
+ * Pada dark mode, token --bs-primary-bg-subtle bernilai gelap
+ * (rgba(49, 58, 70, .2)) sementara text-primary tetap #313a46, sehingga
+ * pasangan bg-primary-subtle + text-primary menjadi gelap di atas gelap.
+ * Aturan di bawah hanya memperbaiki kombinasi tersebut; seluruh komponen
+ * lain memakai gaya Boron apa adanya.
+ */
+[data-bs-theme="dark"] .bg-primary-subtle {
+    background-color: rgba(var(--bs-body-color-rgb), 0.14) !important;
+}
+
+[data-bs-theme="dark"] .bg-primary-subtle.text-primary {
+    color: var(--bs-body-color) !important;
+}

@@ -1,0 +1,82 @@
+{% extends 'layouts/app.html' %}
+
+{% block title %}{% if candidate %}Edit Kandidat{% else %}Tambah Kandidat{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="page-title-head d-flex align-items-sm-center flex-sm-row flex-column gap-2">
+        <div class="flex-grow-1">
+            <h4 class="fs-18 text-uppercase fw-bold mb-0">{% if candidate %}Edit Kandidat{% else %}Tambah Kandidat{% endif %}</h4>
+        </div>
+        <div class="text-end">
+            <ol class="breadcrumb m-0 py-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">SPK Profile Matching</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'candidate_index' %}">Kandidat</a></li>
+                <li class="breadcrumb-item active">{% if candidate %}Edit{% else %}Tambah{% endif %}</li>
+            </ol>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show d-flex align-items-center" role="alert">
+                {% if message.tags == 'error' %}
+                    <i class="ti ti-alert-triangle fs-20 me-2"></i>
+                {% else %}
+                    <i class="ti ti-circle-check fs-20 me-2"></i>
+                {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <div class="col-xl-7">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="header-title">Form Kandidat</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{% if candidate %}{% url 'candidate_update' candidate.id %}{% else %}{% url 'candidate_create' %}{% endif %}" method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Kode</label>
+                            <input type="text" id="code" name="code" value="{% if form.code.value %}{{ form.code.value }}{% elif candidate %}{{ candidate.code }}{% endif %}"
+                                   class="form-control {% if form.code.errors %}is-invalid{% endif %}" maxlength="50" required>
+                            {% if form.code.errors %}
+                                <div class="invalid-feedback">{{ form.code.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Nama</label>
+                            <input type="text" id="name" name="name" value="{% if form.name.value %}{{ form.name.value }}{% elif candidate %}{{ candidate.name }}{% endif %}"
+                                   class="form-control {% if form.name.errors %}is-invalid{% endif %}" maxlength="255" required>
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="notes" class="form-label">Catatan</label>
+                            <textarea id="notes" name="notes" rows="3"
+                                      class="form-control {% if form.notes.errors %}is-invalid{% endif %}"
+                                      maxlength="500">{% if form.notes.value %}{{ form.notes.value }}{% elif candidate %}{{ candidate.notes|default:'' }}{% endif %}</textarea>
+                            {% if form.notes.errors %}
+                                <div class="invalid-feedback">{{ form.notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="hstack gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-device-floppy me-1"></i> Simpan
+                            </button>
+                            <a href="{% url 'candidate_index' %}" class="btn btn-light">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

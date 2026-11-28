@@ -1,0 +1,182 @@
+{% extends 'layouts/app.html' %}
+{% load spk_tags %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <div class="page-title-head d-flex align-items-sm-center flex-sm-row flex-column gap-2">
+        <div class="flex-grow-1">
+            <h4 class="fs-18 text-uppercase fw-bold mb-0">Dashboard</h4>
+        </div>
+        <div class="text-end">
+            <ol class="breadcrumb m-0 py-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">SPK Profile Matching</a></li>
+                <li class="breadcrumb-item active">Dashboard</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row row-cols-xxl-4 row-cols-md-2 row-cols-1">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="text-muted fs-13 text-uppercase" title="Total kandidat">Total Kandidat</h5>
+                    <div class="d-flex align-items-center gap-2 my-2 py-1">
+                        <div class="user-img fs-42 flex-shrink-0">
+                            <span class="avatar-title bg-primary-subtle text-primary rounded-circle fs-22">
+                                <i class="ti ti-users"></i>
+                            </span>
+                        </div>
+                        <h3 class="mb-0 fw-bold">{{ candidates.count }}</h3>
+                    </div>
+                    <p class="mb-0 text-muted">Mahasiswa calon penerima beasiswa.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="text-muted fs-13 text-uppercase" title="Total kriteria">Total Kriteria</h5>
+                    <div class="d-flex align-items-center gap-2 my-2 py-1">
+                        <div class="user-img fs-42 flex-shrink-0">
+                            <span class="avatar-title bg-info-subtle text-info rounded-circle fs-22">
+                                <i class="ti ti-list-check"></i>
+                            </span>
+                        </div>
+                        <h3 class="mb-0 fw-bold">{{ criteria.count }}</h3>
+                    </div>
+                    <p class="mb-0 text-muted">
+                        Kriteria penilaian seleksi beasiswa.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="text-muted fs-13 text-uppercase" title="Profil target">Profil Target</h5>
+                    <div class="d-flex align-items-center gap-2 my-2 py-1">
+                        <div class="user-img fs-42 flex-shrink-0">
+                            <span class="avatar-title bg-warning-subtle text-warning rounded-circle fs-22">
+                                <i class="ti ti-target"></i>
+                            </span>
+                        </div>
+                        <h3 class="mb-0 fw-bold">{{ targets|length }}</h3>
+                    </div>
+                    <p class="mb-0 text-muted">Kriteria memiliki nilai profil standar.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="text-muted fs-13 text-uppercase" title="Kandidat terbaik">Kandidat Terbaik</h5>
+                    <div class="d-flex align-items-center gap-2 my-2 py-1">
+                        <div class="user-img fs-42 flex-shrink-0">
+                            <span class="avatar-title bg-success-subtle text-success rounded-circle fs-22">
+                                <i class="ti ti-trophy"></i>
+                            </span>
+                        </div>
+                        <h3 class="mb-0 fw-bold">
+                            {% if results %}
+                                {{ results.0.name }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </h3>
+                    </div>
+                    <p class="mb-0 text-muted">
+                        {% if results %}
+                            Nilai total <span class="fw-semibold text-body">{{ results.0.total|format_decimal_2 }}</span>
+                        {% else %}
+                            Belum ada nilai total.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="header-title">Rangkuman Perangkingan</h4>
+                    <a href="{% url 'calculation_index' %}" class="btn btn-sm btn-secondary">
+                        Detail <i class="ti ti-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if not results %}
+                        <div class="alert alert-danger mb-0" role="alert">
+                            <i class="ti ti-alert-triangle me-1"></i>
+                            Belum ada data penilaian lengkap untuk dihitung.
+                        </div>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-centered mb-0">
+                                <thead class="bg-light-subtle">
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Kandidat</th>
+                                        <th class="text-end">NCF</th>
+                                        <th class="text-end">NSF</th>
+                                        <th class="text-end">Nilai Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in results %}
+                                        <tr>
+                                            <td>
+                                                {% if row.rank == 1 %}
+                                                    <span class="badge bg-warning-subtle text-warning">#{{ row.rank }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary-subtle text-secondary">#{{ row.rank }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="fw-semibold">{{ row.name }}</td>
+                                            <td class="text-end">{{ row.ncf|format_decimal_2 }}</td>
+                                            <td class="text-end">{{ row.nsf|format_decimal_2 }}</td>
+                                            <td class="text-end fw-semibold">{{ row.total|format_decimal_2 }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="header-title">Profil Standar</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for item in criteria %}
+                            <li class="list-group-item d-flex align-items-start justify-content-between gap-2 px-0">
+                                <div>
+                                    <span class="fw-semibold">{{ item.name }}</span>
+                                    <div class="text-muted fs-13">{{ item.target_label }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if item.is_core %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                        {% if item.is_core %}CF{% else %}SF{% endif %}
+                                    </span>
+                                    <div class="fw-semibold mt-1">{{ item.target_value }}</div>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item px-0 text-muted">Belum ada kriteria.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
